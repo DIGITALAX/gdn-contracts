@@ -1,0 +1,41 @@
+specVersion: 1.2.0
+indexerHints:
+  prune: auto
+schema:
+  file: ./schema.graphql
+dataSources:
+  - kind: ethereum
+    name: GDNDesigners
+    network: lens-testnet
+    source:
+      address: "0x2cF8A4696010066AB7035328BeC209eCB4d93Fb8"
+      abi: GDNDesigners
+      startBlock: 4129101
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - CollectionCreated
+        - CollectionUpdated
+        - DesignerDeleted
+        - DesignerRegistered
+        - DesignerURI
+        - DropCreated
+      abis:
+        - name: GDNDesigners
+          file: ./abis/GDNDesigners.json
+      eventHandlers:
+        - event: CollectionCreated(indexed uint256,uint256)
+          handler: handleCollectionCreated
+        - event: CollectionUpdated(indexed uint256,uint256[])
+          handler: handleCollectionUpdated
+        - event: DesignerDeleted(indexed uint256)
+          handler: handleDesignerDeleted
+        - event: DesignerRegistered(indexed address,indexed uint256)
+          handler: handleDesignerRegistered
+        - event: DesignerURI(indexed uint256,string)
+          handler: handleDesignerURI
+        - event: DropCreated(indexed uint256)
+          handler: handleDropCreated
+      file: ./src/gdn-designers.ts

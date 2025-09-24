@@ -1,0 +1,51 @@
+type CollectionCreated @entity(immutable: true) {
+  id: Bytes!
+  dropId: BigInt! # uint256
+  collectionId: BigInt! # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type CollectionUpdated @entity(immutable: true) {
+  id: Bytes!
+  collectionId: BigInt! # uint256
+  tokenIds: [BigInt!]! # uint256[]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DesignerDeleted @entity(immutable: true) {
+  id: Bytes!
+  designerId: BigInt! # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DesignerRegistered @entity(immutable: true) {
+  id: Bytes!
+  designer: Bytes! # address
+  designerId: BigInt! # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DesignerURI @entity(immutable: true) {
+  id: Bytes!
+  designerId: BigInt! # uint256
+  uri: String! # string
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type DropCreated @entity(immutable: true) {
+  id: Bytes!
+  dropId: BigInt! # uint256
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
