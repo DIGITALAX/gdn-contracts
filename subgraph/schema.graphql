@@ -1,51 +1,91 @@
-type CollectionCreated @entity(immutable: true) {
+type Drop @entity {
   id: Bytes!
-  dropId: BigInt! # uint256
-  collectionId: BigInt! # uint256
+  dropId: BigInt!
+  designer: Bytes!
+  uri: String!
+  metadata: DropMetadata
+  designerProfile: Designer
+  collections: [Collection!]
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
 }
 
-type CollectionUpdated @entity(immutable: true) {
+type Collection @entity {
   id: Bytes!
-  collectionId: BigInt! # uint256
-  tokenIds: [BigInt!]! # uint256[]
+  collectionId: BigInt!
+  collectionContract: Bytes!
+  dropId: BigInt!
+  edition: BigInt!
+  price: BigInt!
+  uri: String!
+  designer: Bytes!
+  designerProfile: Designer
+  metadata: CollectionMetadata
+  tokenIds: [BigInt!]
+  drop: Drop
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
 }
 
-type DesignerDeleted @entity(immutable: true) {
+type Designer @entity {
   id: Bytes!
-  designerId: BigInt! # uint256
+  wallet: Bytes!
+  designerId: BigInt!
+  w3fReceived: BigInt!
+  lastActivity: BigInt!
+  totalSales: BigInt!
+  uniqueBuyers: BigInt!
+  uri: String!
+  metadata: DesignerMetadata
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  drops: [Drop!]
+}
+
+type Buyer @entity {
+  id: Bytes!
+  purchases: [Purchase!]
+}
+
+type Purchase @entity {
+  id: Bytes!
+  buyer: Bytes!
+  purchaseId: BigInt!
+  collectionId: BigInt!
+  amount: BigInt!
+  tokenIds: [BigInt!]
+  collection: Collection
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
 }
 
-type DesignerRegistered @entity(immutable: true) {
-  id: Bytes!
-  designer: Bytes! # address
-  designerId: BigInt! # uint256
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: Bytes!
+type CollectionMetadata @entity {
+  id: String!
+  title: String
+  description: String
+  media: String
+  mediaType: String
+  model: String
+  prompt: String
+  workflow: String
 }
 
-type DesignerURI @entity(immutable: true) {
-  id: Bytes!
-  designerId: BigInt! # uint256
-  uri: String! # string
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: Bytes!
+type DesignerMetadata @entity {
+  id: String!
+  title: String
+  description: String
+  link: String
+  image: String
+  cover: String
 }
 
-type DropCreated @entity(immutable: true) {
-  id: Bytes!
-  dropId: BigInt! # uint256
-  blockNumber: BigInt!
-  blockTimestamp: BigInt!
-  transactionHash: Bytes!
+type DropMetadata @entity {
+  id: String!
+  title: String
+  description: String
+  image: String
 }

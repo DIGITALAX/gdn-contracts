@@ -19,6 +19,7 @@ contract GDNLibrary {
     }
 
     struct Collection {
+        address designer;
         uint256 dropId;
         uint256 edition;
         uint256 price;

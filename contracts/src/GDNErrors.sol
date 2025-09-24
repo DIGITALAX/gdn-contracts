@@ -11,4 +11,6 @@ contract GDNErrors {
     error SoldOut();
     error InsufficientBalance();
     error TransferFailed();
+    error CollectionAlreadySold();
+    error DesignerHasSales();
 }

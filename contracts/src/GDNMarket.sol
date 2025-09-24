@@ -16,6 +16,7 @@ contract GDNMarket {
     GDNNFT public gdnNFT;
     uint256 private _purchaseCounter;
     
+
     mapping(address => mapping(address => bool)) private _hasDesignerBuyer;
 
     modifier onlyAdmin() {
@@ -36,6 +37,7 @@ contract GDNMarket {
     mapping(address => uint256[]) private _buyers;
 
     event CollectionPurchased(
+        uint256 indexed purchaseId,
         uint256 indexed collectionId,
         address indexed buyer,
         uint256[] tokenIds
@@ -81,7 +83,7 @@ contract GDNMarket {
         }
 
         if (
-            !monaToken.transferFrom(msg.sender, address(this), totalPrice)
+            !monaToken.transferFrom(msg.sender, collection.designer, totalPrice)
         ) {
             revert GDNErrors.TransferFailed();
         }
@@ -100,7 +102,7 @@ contract GDNMarket {
         
         _calculateAndMintW3F(collection, amount);
 
-        emit CollectionPurchased(collectionId, msg.sender, newTokenIds);
+        emit CollectionPurchased(_purchaseCounter, collectionId, msg.sender, newTokenIds);
     }
     
     function _calculateAndMintW3F(GDNLibrary.Collection memory collection, uint256 amount) internal {

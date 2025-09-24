@@ -1,98 +1,299 @@
+import { BigInt, ByteArray, Bytes, store } from "@graphprotocol/graph-ts";
 import {
   CollectionCreated as CollectionCreatedEvent,
   CollectionUpdated as CollectionUpdatedEvent,
+  CollectionDeleted as CollectionDeletedEvent,
+  CollectionReassigned as CollectionReassignedEvent,
   DesignerDeleted as DesignerDeletedEvent,
   DesignerRegistered as DesignerRegisteredEvent,
-  DesignerURI as DesignerURIEvent,
-  DropCreated as DropCreatedEvent
-} from "../generated/GDNDesigners/GDNDesigners"
+  DesignerUpdated as DesignerUpdatedEvent,
+  DropCreated as DropCreatedEvent,
+  DropDeleted as DropDeletedEvent,
+  GDNDesigners,
+} from "../generated/GDNDesigners/GDNDesigners";
+import { Collection, Drop, Designer } from "../generated/schema";
 import {
-  CollectionCreated,
-  CollectionUpdated,
-  DesignerDeleted,
-  DesignerRegistered,
-  DesignerURI,
-  DropCreated
-} from "../generated/schema"
+  DesignerMetadata as DesignerMetadataTemplate,
+  CollectionMetadata as CollectionMetadataTemplate,
+  DropMetadata as DropMetadataTemplate,
+} from "../generated/templates";
 
 export function handleCollectionCreated(event: CollectionCreatedEvent): void {
-  let entity = new CollectionCreated(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.dropId = event.params.dropId
-  entity.collectionId = event.params.collectionId
+  let entity = new Collection(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId))
+  );
+  entity.dropId = event.params.dropId;
+  entity.collectionId = event.params.collectionId;
+  entity.collectionContract = event.address as Bytes;
+  entity.blockNumber = event.block.number;
+  entity.blockTimestamp = event.block.timestamp;
+  entity.transactionHash = event.transaction.hash;
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
+  let designers = GDNDesigners.bind(event.address);
+  let collection = designers.getCollection(event.params.collectionId);
+  let drop = designers.getDrop(event.params.dropId);
 
-  entity.save()
+  entity.edition = collection.edition;
+  entity.price = collection.price;
+  entity.uri = collection.uri;
+  entity.designer = drop.designer;
+  entity.designerProfile = drop.designer;
+  let ipfsHash = (entity.uri as string).split("/").pop();
+  if (ipfsHash != null) {
+    entity.metadata = ipfsHash;
+    CollectionMetadataTemplate.create(ipfsHash);
+  }
+
+  entity.tokenIds = collection.tokenIds;
+  entity.drop = Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId));
+
+  entity.save();
+
+  let designerEntity = Designer.load(drop.designer);
+
+  if (designerEntity) {
+    let drops = designerEntity.drops;
+
+    if (!drops) {
+      drops = [];
+    }
+
+    drops.push(Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId)));
+    let designer = designers.getDesigner(designerEntity.designerId);
+
+    designerEntity.drops = drops;
+    designerEntity.w3fReceived = designer.w3fReceived;
+    designerEntity.lastActivity = designer.lastActivity;
+    designerEntity.totalSales = designer.totalSales;
+
+    designerEntity.save();
+  }
 }
 
 export function handleCollectionUpdated(event: CollectionUpdatedEvent): void {
-  let entity = new CollectionUpdated(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.collectionId = event.params.collectionId
-  entity.tokenIds = event.params.tokenIds
+  let entity = Collection.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.collectionId))
+  );
+  if (entity) {
+    let tokenIds = entity.tokenIds;
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
+    if (!tokenIds) {
+      tokenIds = [];
+    }
 
-  entity.save()
+    for (let i = 0; i < event.params.tokenIds.length; i++) {
+      tokenIds.push(event.params.tokenIds[i]);
+    }
+    entity.save();
+  }
 }
 
 export function handleDesignerDeleted(event: DesignerDeletedEvent): void {
-  let entity = new DesignerDeleted(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.designerId = event.params.designerId
+  let designers = GDNDesigners.bind(event.address);
+  let designer = designers.getDesigner(event.params.designerId);
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
-
-  entity.save()
+  let entity = Designer.load(designer.wallet);
+  if (entity) {
+    store.remove("Designer", entity.id.toHexString());
+  }
 }
 
 export function handleDesignerRegistered(event: DesignerRegisteredEvent): void {
-  let entity = new DesignerRegistered(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.designer = event.params.designer
-  entity.designerId = event.params.designerId
+  let entity = new Designer(event.params.designer);
+  entity.wallet = event.params.designer;
+  entity.designerId = event.params.designerId;
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
+  entity.blockNumber = event.block.number;
+  entity.blockTimestamp = event.block.timestamp;
+  entity.transactionHash = event.transaction.hash;
 
-  entity.save()
+  let designers = GDNDesigners.bind(event.address);
+  let designer = designers.getDesigner(event.params.designerId);
+
+  entity.w3fReceived = designer.w3fReceived;
+  entity.lastActivity = designer.lastActivity;
+  entity.totalSales = designer.totalSales;
+  entity.uniqueBuyers = designer.uniqueBuyers;
+  entity.uri = designer.uri;
+
+  let ipfsHash = (entity.uri as string).split("/").pop();
+  if (ipfsHash != null) {
+    entity.metadata = ipfsHash;
+    DesignerMetadataTemplate.create(ipfsHash);
+  }
+  entity.save();
 }
 
-export function handleDesignerURI(event: DesignerURIEvent): void {
-  let entity = new DesignerURI(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.designerId = event.params.designerId
-  entity.uri = event.params.uri
+export function handleDesignerUpdated(event: DesignerUpdatedEvent): void {
+  let designers = GDNDesigners.bind(event.address);
+  let designer = designers.getDesigner(event.params.designerId);
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
+  let entity = Designer.load(designer.wallet);
+  if (entity) {
+    entity.uri = designer.uri;
+    entity.wallet = designer.wallet;
 
-  entity.save()
+    let ipfsHash = (entity.uri as string).split("/").pop();
+    if (ipfsHash != null) {
+      entity.metadata = ipfsHash;
+      DesignerMetadataTemplate.create(ipfsHash);
+    }
+
+    entity.save();
+  }
 }
 
 export function handleDropCreated(event: DropCreatedEvent): void {
-  let entity = new DropCreated(
-    event.transaction.hash.concatI32(event.logIndex.toI32())
-  )
-  entity.dropId = event.params.dropId
+  let entity = new Drop(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId))
+  );
 
-  entity.blockNumber = event.block.number
-  entity.blockTimestamp = event.block.timestamp
-  entity.transactionHash = event.transaction.hash
+  let designers = GDNDesigners.bind(event.address);
+  let drop = designers.getDrop(event.params.dropId);
 
-  entity.save()
+  entity.dropId = event.params.dropId;
+  entity.designer = drop.designer;
+  entity.designerProfile = drop.designer;
+  entity.uri = drop.uri;
+
+  let ipfsHash = (entity.uri as string).split("/").pop();
+  if (ipfsHash != null) {
+    entity.metadata = ipfsHash;
+    DropMetadataTemplate.create(ipfsHash);
+  }
+
+  let collections: Bytes[] = [];
+
+  for (let i = 0; i < drop.collections.length; i++) {
+    collections.push(
+      Bytes.fromByteArray(ByteArray.fromBigInt(drop.collections[i]))
+    );
+  }
+  entity.collections = collections;
+
+  entity.blockNumber = event.block.number;
+  entity.blockTimestamp = event.block.timestamp;
+  entity.transactionHash = event.transaction.hash;
+
+  entity.save();
+
+  let designerEntity = Designer.load(drop.designer);
+
+  if (designerEntity) {
+    let drops = designerEntity.drops;
+
+    if (!drops) {
+      drops = [];
+    }
+
+    drops.push(Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId)));
+    let designer = designers.getDesigner(designerEntity.designerId);
+
+    designerEntity.drops = drops;
+    designerEntity.w3fReceived = designer.w3fReceived;
+    designerEntity.lastActivity = designer.lastActivity;
+    designerEntity.totalSales = designer.totalSales;
+
+    designerEntity.save();
+  }
+}
+
+export function handleCollectionDeleted(event: CollectionDeletedEvent): void {
+  let entity = Collection.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.collectionId))
+  );
+
+  if (entity) {
+    let dropEntity = Drop.load(
+      Bytes.fromByteArray(ByteArray.fromBigInt(entity.dropId))
+    );
+    if (dropEntity && dropEntity.collections) {
+      let collections: Bytes[] = [];
+      for (let i = 0; i < (dropEntity.collections as Bytes[]).length; i++) {
+        if ((dropEntity.collections as Bytes[])[i] != entity.id) {
+          collections.push((dropEntity.collections as Bytes[])[i]);
+        }
+      }
+      dropEntity.collections = collections;
+      dropEntity.save();
+    }
+
+    store.remove("Collection", entity.id.toHexString());
+  }
+}
+
+export function handleDropDeleted(event: DropDeletedEvent): void {
+  let entity = Drop.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId))
+  );
+
+  if (entity) {
+    if (entity.collections) {
+      for (let i = 0; i < (entity.collections as Bytes[]).length; i++) {
+        let collection = Collection.load((entity.collections as Bytes[])[i]);
+        if (collection) {
+          collection.dropId = BigInt.fromI32(0);
+          collection.drop = Bytes.fromByteArray(ByteArray.fromI32(0));
+          collection.save();
+        }
+      }
+    }
+
+    let designerEntity = Designer.load(entity.designer);
+    if (designerEntity && designerEntity.drops) {
+      let drops: Bytes[] = [];
+      for (let i = 0; i < (designerEntity.drops as Bytes[]).length; i++) {
+        if ((designerEntity.drops as Bytes[])[i] != entity.id) {
+          drops.push((designerEntity.drops as Bytes[])[i]);
+        }
+      }
+      designerEntity.drops = drops;
+      designerEntity.save();
+    }
+
+    store.remove("Drop", entity.id.toHexString());
+  }
+}
+
+export function handleCollectionReassigned(
+  event: CollectionReassignedEvent
+): void {
+  let entity = Collection.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.collectionId))
+  );
+
+  if (entity) {
+    let oldDropEntity = Drop.load(
+      Bytes.fromByteArray(ByteArray.fromBigInt(entity.dropId))
+    );
+    if (oldDropEntity && oldDropEntity.collections) {
+      let collections: Bytes[] = [];
+      for (let i = 0; i < (oldDropEntity.collections as Bytes[]).length; i++) {
+        if ((oldDropEntity.collections as Bytes[])[i] != entity.id) {
+          collections.push((oldDropEntity.collections as Bytes[])[i]);
+        }
+      }
+      oldDropEntity.collections = collections;
+      oldDropEntity.save();
+    }
+
+    entity.dropId = event.params.newDropId;
+    entity.drop = Bytes.fromByteArray(
+      ByteArray.fromBigInt(event.params.newDropId)
+    );
+    entity.save();
+
+    let newDropEntity = Drop.load(
+      Bytes.fromByteArray(ByteArray.fromBigInt(event.params.newDropId))
+    );
+    if (newDropEntity) {
+      let collections = newDropEntity.collections;
+      if (!collections) {
+        collections = [];
+      }
+      collections.push(entity.id);
+      newDropEntity.collections = collections;
+      newDropEntity.save();
+    }
+  }
 }

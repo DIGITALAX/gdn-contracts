@@ -5,7 +5,7 @@ import {
   CollectionUpdated,
   DesignerDeleted,
   DesignerRegistered,
-  DesignerURI,
+  DesignerUpdated,
   DropCreated
 } from "../generated/GDNDesigners/GDNDesigners"
 
@@ -92,25 +92,25 @@ export function createDesignerRegisteredEvent(
   return designerRegisteredEvent
 }
 
-export function createDesignerURIEvent(
+export function createDesignerUpdatedEvent(
   designerId: BigInt,
   uri: string
-): DesignerURI {
-  let designerUriEvent = changetype<DesignerURI>(newMockEvent())
+): DesignerUpdated {
+  let designerUpdatedEvent = changetype<DesignerUpdated>(newMockEvent())
 
-  designerUriEvent.parameters = new Array()
+  designerUpdatedEvent.parameters = new Array()
 
-  designerUriEvent.parameters.push(
+  designerUpdatedEvent.parameters.push(
     new ethereum.EventParam(
       "designerId",
       ethereum.Value.fromUnsignedBigInt(designerId)
     )
   )
-  designerUriEvent.parameters.push(
+  designerUpdatedEvent.parameters.push(
     new ethereum.EventParam("uri", ethereum.Value.fromString(uri))
   )
 
-  return designerUriEvent
+  return designerUpdatedEvent
 }
 
 export function createDropCreatedEvent(dropId: BigInt): DropCreated {
