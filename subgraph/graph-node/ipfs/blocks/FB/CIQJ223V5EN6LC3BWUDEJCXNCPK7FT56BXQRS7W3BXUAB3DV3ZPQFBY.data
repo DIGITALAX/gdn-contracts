@@ -1,0 +1,95 @@
+
+óètype Drop @entity {
+  id: Bytes!
+  dropId: BigInt!
+  designerId: BigInt!
+  uri: String!
+  metadata: DropMetadata
+  designerProfile: Designer
+  collections: [Collection!]
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type Collection @entity {
+  id: Bytes!
+  collectionId: BigInt!
+  collectionContract: Bytes!
+  dropId: BigInt!
+  edition: BigInt!
+  price: BigInt!
+  uri: String!
+  designerId: BigInt!
+  designerProfile: Designer
+  metadata: CollectionMetadata
+  tokenIds: [BigInt!]
+  drop: Drop
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type Designer @entity {
+  id: Bytes!
+  wallet: Bytes!
+  designerId: BigInt!
+  w3fReceived: BigInt!
+  lastActivity: BigInt!
+  totalSales: BigInt!
+  uniqueBuyers: BigInt!
+  uri: String!
+  metadata: DesignerMetadata
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  drops: [Drop!]
+  collections: [Collection!]
+}
+
+type Buyer @entity {
+  id: Bytes!
+  purchases: [Purchase!]
+}
+
+type Purchase @entity {
+  id: Bytes!
+  buyer: Bytes!
+  purchaseId: BigInt!
+  collectionId: BigInt!
+  amount: BigInt!
+  tokenIds: [BigInt!]
+  collection: Collection
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  fulfillmentData: String
+}
+
+type CollectionMetadata @entity {
+  id: String!
+  title: String
+  description: String
+  media: String
+  mediaType: String
+  model: String
+  prompt: String
+  workflow: String
+}
+
+type DesignerMetadata @entity {
+  id: String!
+  title: String
+  description: String
+  link: String
+  image: String
+  cover: String
+}
+
+type DropMetadata @entity {
+  id: String!
+  title: String
+  description: String
+  image: String
+}
+è

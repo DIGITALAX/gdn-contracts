@@ -6,11 +6,11 @@ schema:
 dataSources:
   - kind: ethereum
     name: GDNDesigners
-    network: lens-testnet
+    network: lens
     source:
-      address: "0x2cF8A4696010066AB7035328BeC209eCB4d93Fb8"
+      address: "0x355dC5265bd765215905Cd3838E8C5F5cbcc0964"
       abi: GDNDesigners
-      startBlock: 4129101
+      startBlock: 5039302
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.9
@@ -35,6 +35,8 @@ dataSources:
           handler: handleDesignerDeleted
         - event: DesignerRegistered(indexed address,indexed uint256)
           handler: handleDesignerRegistered
+        - event: DesignerTransfered(indexed uint256,indexed address)
+          handler: handleDesignerTransfered
         - event: DesignerUpdated(indexed uint256,string)
           handler: handleDesignerUpdated
         - event: DropCreated(indexed uint256)
@@ -44,11 +46,11 @@ dataSources:
       file: ./src/gdn-designers.ts
   - kind: ethereum
     name: GDNMarket
-    network: lens-testnet
+    network: lens
     source:
-      address: "0x37f11Ca71E0d705582fE5642dFb042f889470731"
+      address: "0x6433AD215F13F5642308bA8De95ffe76b7032c7f"
       abi: GDNMarket
-      startBlock: 4120053
+      startBlock: 5039302
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.9

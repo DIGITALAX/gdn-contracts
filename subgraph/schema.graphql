@@ -1,7 +1,7 @@
 type Drop @entity {
   id: Bytes!
   dropId: BigInt!
-  designer: Bytes!
+  designerId: BigInt!
   uri: String!
   metadata: DropMetadata
   designerProfile: Designer
@@ -19,7 +19,7 @@ type Collection @entity {
   edition: BigInt!
   price: BigInt!
   uri: String!
-  designer: Bytes!
+  designerId: BigInt!
   designerProfile: Designer
   metadata: CollectionMetadata
   tokenIds: [BigInt!]
@@ -43,6 +43,7 @@ type Designer @entity {
   blockTimestamp: BigInt!
   transactionHash: Bytes!
   drops: [Drop!]
+  collections: [Collection!]
 }
 
 type Buyer @entity {
@@ -61,6 +62,7 @@ type Purchase @entity {
   blockNumber: BigInt!
   blockTimestamp: BigInt!
   transactionHash: Bytes!
+  fulfillmentData: String
 }
 
 type CollectionMetadata @entity {

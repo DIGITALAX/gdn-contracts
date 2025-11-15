@@ -6,6 +6,7 @@ import {
   CollectionReassigned as CollectionReassignedEvent,
   DesignerDeleted as DesignerDeletedEvent,
   DesignerRegistered as DesignerRegisteredEvent,
+  DesignerTransfered as DesignerTransferedEvent,
   DesignerUpdated as DesignerUpdatedEvent,
   DropCreated as DropCreatedEvent,
   DropDeleted as DropDeletedEvent,
@@ -20,7 +21,7 @@ import {
 
 export function handleCollectionCreated(event: CollectionCreatedEvent): void {
   let entity = new Collection(
-    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId))
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.collectionId))
   );
   entity.dropId = event.params.dropId;
   entity.collectionId = event.params.collectionId;
@@ -36,8 +37,10 @@ export function handleCollectionCreated(event: CollectionCreatedEvent): void {
   entity.edition = collection.edition;
   entity.price = collection.price;
   entity.uri = collection.uri;
-  entity.designer = drop.designer;
-  entity.designerProfile = drop.designer;
+  entity.designerId = drop.designerId;
+  entity.designerProfile = Bytes.fromByteArray(
+    ByteArray.fromBigInt(drop.designerId)
+  );
   let ipfsHash = (entity.uri as string).split("/").pop();
   if (ipfsHash != null) {
     entity.metadata = ipfsHash;
@@ -49,7 +52,37 @@ export function handleCollectionCreated(event: CollectionCreatedEvent): void {
 
   entity.save();
 
-  let designerEntity = Designer.load(drop.designer);
+  let dropEntity = Drop.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId))
+  );
+
+  if (dropEntity) {
+    let colls = dropEntity.collections;
+
+    if (!colls) {
+      colls = [];
+    }
+
+    let alreadyExists = false;
+    for (let i = 0; i < colls.length; i++) {
+      if (colls[i].equals(entity.id)) {
+        alreadyExists = true;
+        break;
+      }
+    }
+
+    if (!alreadyExists) {
+      colls.push(entity.id);
+    }
+
+    dropEntity.collections = colls;
+
+    dropEntity.save();
+  }
+
+  let designerEntity = Designer.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(drop.designerId))
+  );
 
   if (designerEntity) {
     let drops = designerEntity.drops;
@@ -58,10 +91,41 @@ export function handleCollectionCreated(event: CollectionCreatedEvent): void {
       drops = [];
     }
 
-    drops.push(Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId)));
+    let dropExists = false;
+    let dropIdBytes = Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId));
+    for (let i = 0; i < drops.length; i++) {
+      if (drops[i].equals(dropIdBytes)) {
+        dropExists = true;
+        break;
+      }
+    }
+
+    if (!dropExists) {
+      drops.push(dropIdBytes);
+    }
+
+    let collections = designerEntity.collections;
+
+    if (!collections) {
+      collections = [];
+    }
+
+    let collectionExists = false;
+    for (let i = 0; i < collections.length; i++) {
+      if (collections[i].equals(entity.id)) {
+        collectionExists = true;
+        break;
+      }
+    }
+
+    if (!collectionExists) {
+      collections.push(entity.id);
+    }
+
     let designer = designers.getDesigner(designerEntity.designerId);
 
     designerEntity.drops = drops;
+    designerEntity.collections = collections;
     designerEntity.w3fReceived = designer.w3fReceived;
     designerEntity.lastActivity = designer.lastActivity;
     designerEntity.totalSales = designer.totalSales;
@@ -89,17 +153,34 @@ export function handleCollectionUpdated(event: CollectionUpdatedEvent): void {
 }
 
 export function handleDesignerDeleted(event: DesignerDeletedEvent): void {
-  let designers = GDNDesigners.bind(event.address);
-  let designer = designers.getDesigner(event.params.designerId);
-
-  let entity = Designer.load(designer.wallet);
+  let entity = Designer.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.designerId))
+  );
   if (entity) {
+    if (entity.drops) {
+      for (let i = 0; i < (entity.drops as Bytes[]).length; i++) {
+        let dropId = (entity.drops as Bytes[])[i];
+        let drop = Drop.load(dropId);
+
+        if (drop && drop.collections) {
+          for (let j = 0; j < (drop.collections as Bytes[]).length; j++) {
+            let collectionId = (drop.collections as Bytes[])[j];
+            store.remove("Collection", collectionId.toHexString());
+          }
+        }
+
+        store.remove("Drop", dropId.toHexString());
+      }
+    }
+
     store.remove("Designer", entity.id.toHexString());
   }
 }
 
 export function handleDesignerRegistered(event: DesignerRegisteredEvent): void {
-  let entity = new Designer(event.params.designer);
+  let entity = new Designer(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.designerId))
+  );
   entity.wallet = event.params.designer;
   entity.designerId = event.params.designerId;
 
@@ -124,14 +205,25 @@ export function handleDesignerRegistered(event: DesignerRegisteredEvent): void {
   entity.save();
 }
 
+export function handleDesignerTransfered(event: DesignerTransferedEvent): void {
+  let entity = Designer.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.designerId))
+  );
+  if (entity) {
+    entity.wallet = event.params.newWallet;
+    entity.save();
+  }
+}
+
 export function handleDesignerUpdated(event: DesignerUpdatedEvent): void {
   let designers = GDNDesigners.bind(event.address);
   let designer = designers.getDesigner(event.params.designerId);
 
-  let entity = Designer.load(designer.wallet);
+  let entity = Designer.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(event.params.designerId))
+  );
   if (entity) {
     entity.uri = designer.uri;
-    entity.wallet = designer.wallet;
 
     let ipfsHash = (entity.uri as string).split("/").pop();
     if (ipfsHash != null) {
@@ -152,8 +244,10 @@ export function handleDropCreated(event: DropCreatedEvent): void {
   let drop = designers.getDrop(event.params.dropId);
 
   entity.dropId = event.params.dropId;
-  entity.designer = drop.designer;
-  entity.designerProfile = drop.designer;
+  entity.designerId = drop.designerId;
+  entity.designerProfile = Bytes.fromByteArray(
+    ByteArray.fromBigInt(drop.designerId)
+  );
   entity.uri = drop.uri;
 
   let ipfsHash = (entity.uri as string).split("/").pop();
@@ -177,7 +271,9 @@ export function handleDropCreated(event: DropCreatedEvent): void {
 
   entity.save();
 
-  let designerEntity = Designer.load(drop.designer);
+  let designerEntity = Designer.load(
+    Bytes.fromByteArray(ByteArray.fromBigInt(drop.designerId))
+  );
 
   if (designerEntity) {
     let drops = designerEntity.drops;
@@ -186,7 +282,19 @@ export function handleDropCreated(event: DropCreatedEvent): void {
       drops = [];
     }
 
-    drops.push(Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId)));
+    let dropExists = false;
+    let dropIdBytes = Bytes.fromByteArray(ByteArray.fromBigInt(event.params.dropId));
+    for (let i = 0; i < drops.length; i++) {
+      if (drops[i].equals(dropIdBytes)) {
+        dropExists = true;
+        break;
+      }
+    }
+
+    if (!dropExists) {
+      drops.push(dropIdBytes);
+    }
+
     let designer = designers.getDesigner(designerEntity.designerId);
 
     designerEntity.drops = drops;
@@ -218,6 +326,20 @@ export function handleCollectionDeleted(event: CollectionDeletedEvent): void {
       dropEntity.save();
     }
 
+    let designerEntity = Designer.load(
+      Bytes.fromByteArray(ByteArray.fromBigInt(entity.designerId))
+    );
+    if (designerEntity && designerEntity.collections) {
+      let collections: Bytes[] = [];
+      for (let i = 0; i < (designerEntity.collections as Bytes[]).length; i++) {
+        if ((designerEntity.collections as Bytes[])[i] != entity.id) {
+          collections.push((designerEntity.collections as Bytes[])[i]);
+        }
+      }
+      designerEntity.collections = collections;
+      designerEntity.save();
+    }
+
     store.remove("Collection", entity.id.toHexString());
   }
 }
@@ -239,7 +361,9 @@ export function handleDropDeleted(event: DropDeletedEvent): void {
       }
     }
 
-    let designerEntity = Designer.load(entity.designer);
+    let designerEntity = Designer.load(
+      Bytes.fromByteArray(ByteArray.fromBigInt(entity.designerId))
+    );
     if (designerEntity && designerEntity.drops) {
       let drops: Bytes[] = [];
       for (let i = 0; i < (designerEntity.drops as Bytes[]).length; i++) {

@@ -10,6 +10,7 @@ contract GDNAccessControl {
     bool public adminControlRevoked;
     bool public designerGateRevoked;
     address public w3fToken;
+    address public designers;
     address public monaToken;
 
     mapping(address => bool) private _admins;
@@ -22,11 +23,28 @@ contract GDNAccessControl {
     event AdminRevoked();
     event MonaTokenUpdated(address indexed newToken);
     event W3FTokenUpdated(address indexed newToken);
+    event DesignerGateChanged();
 
     modifier onlyAdmin() {
         if (adminControlRevoked) {
             revert GDNErrors.Unauthorized();
         }
+        if (!_admins[msg.sender]) {
+            revert GDNErrors.Unauthorized();
+        }
+        _;
+    }
+
+    modifier onlyAdminOrDesigner() {
+        if (msg.sender == designers) {
+            _;
+            return;
+        }
+
+        if (adminControlRevoked) {
+            revert GDNErrors.Unauthorized();
+        }
+
         if (!_admins[msg.sender]) {
             revert GDNErrors.Unauthorized();
         }
@@ -59,7 +77,7 @@ contract GDNAccessControl {
         emit AdminRemoved(admin);
     }
 
-    function addDesigner(address designer) external onlyAdmin {
+    function addDesigner(address designer) external onlyAdminOrDesigner {
         if (_designers[designer]) {
             revert GDNErrors.AlreadyExists();
         }
@@ -67,7 +85,7 @@ contract GDNAccessControl {
         emit DesignerAdded(designer);
     }
 
-    function removeDesigner(address designer) external onlyAdmin {
+    function removeDesigner(address designer) external onlyAdminOrDesigner {
         if (designer == msg.sender) {
             revert GDNErrors.CantRemoveSelf();
         }
@@ -83,7 +101,15 @@ contract GDNAccessControl {
     }
 
     function isDesigner(address _address) public view returns (bool) {
+        if (designerGateRevoked) {
+            return true;
+        }
         return _designers[_address];
+    }
+
+    function changeDesignerGate() external onlyAdmin {
+        designerGateRevoked = !designerGateRevoked;
+        emit DesignerGateChanged();
     }
 
     function revokeAdminControl() external onlyAdmin {
@@ -94,6 +120,10 @@ contract GDNAccessControl {
     function setMonaToken(address _monaToken) external onlyAdmin {
         monaToken = _monaToken;
         emit MonaTokenUpdated(_monaToken);
+    }
+
+        function setDesigners(address _designers) external onlyAdmin {
+        designers = _designers;
     }
 
     function setW3FToken(address _w3fToken) external onlyAdmin {

@@ -1,11 +1,11 @@
 {
-  "lens-testnet": {
+  "lens": {
     "GDNDesigners": {
-      "address": "0x2cF8A4696010066AB7035328BeC209eCB4d93Fb8",
-      "startBlock": 4129101
+      "address": "0x355dC5265bd765215905Cd3838E8C5F5cbcc0964",
+      "startBlock": 5039302
     },
     "GDNMarket": {
-      "address": "0x37f11Ca71E0d705582fE5642dFb042f889470731"
+      "address": "0x6433AD215F13F5642308bA8De95ffe76b7032c7f"
     }
   }
 }

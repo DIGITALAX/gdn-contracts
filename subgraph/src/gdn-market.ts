@@ -20,6 +20,7 @@ export function handleCollectionPurchased(
   entity.buyer = event.params.buyer;
   entity.tokenIds = event.params.tokenIds;
   entity.amount = purchase.amount;
+  entity.fulfillmentData = purchase.fulfillmentData;
   entity.collection = Bytes.fromByteArray(
     ByteArray.fromBigInt(event.params.collectionId)
   );
@@ -47,10 +48,20 @@ export function handleCollectionPurchased(
     Bytes.fromByteArray(ByteArray.fromBigInt(event.params.collectionId))
   );
   if (collectionEntity) {
-    let designerEntity = Designer.load(collectionEntity.designer);
+    let designers = GDNDesigners.bind(
+      GDNMarket.bind(event.address).designers()
+    );
+
+    let collection = designers.getCollection(event.params.collectionId);
+
+    collectionEntity.tokenIds = collection.tokenIds;
+
+    collectionEntity.save();
+    let designerEntity = Designer.load(
+      Bytes.fromByteArray(ByteArray.fromBigInt(collectionEntity.designerId))
+    );
 
     if (designerEntity) {
-      let designers = GDNDesigners.bind(event.address);
       let designer = designers.getDesigner(designerEntity.designerId);
 
       designerEntity.w3fReceived = designer.w3fReceived;

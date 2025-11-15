@@ -1,0 +1,122 @@
+
+À¸dataSources:
+  - kind: ethereum
+    mapping:
+      abis:
+        - file:
+            /: /ipfs/QmeHBnF1Hk649KdimqCmKRB5pWkaHmuevPJf9PR46n3Es9
+          name: GDNDesigners
+      apiVersion: 0.0.9
+      entities:
+        - Collection
+        - Designer
+        - Drop
+      eventHandlers:
+        - event: CollectionCreated(indexed uint256,uint256)
+          handler: handleCollectionCreated
+        - event: CollectionUpdated(indexed uint256,uint256[])
+          handler: handleCollectionUpdated
+        - event: CollectionDeleted(indexed uint256)
+          handler: handleCollectionDeleted
+        - event: CollectionReassigned(indexed uint256,indexed uint256)
+          handler: handleCollectionReassigned
+        - event: DesignerDeleted(indexed uint256)
+          handler: handleDesignerDeleted
+        - event: DesignerRegistered(indexed address,indexed uint256)
+          handler: handleDesignerRegistered
+        - event: DesignerTransfered(indexed uint256,indexed address)
+          handler: handleDesignerTransfered
+        - event: DesignerUpdated(indexed uint256,string)
+          handler: handleDesignerUpdated
+        - event: DropCreated(indexed uint256)
+          handler: handleDropCreated
+        - event: DropDeleted(indexed uint256)
+          handler: handleDropDeleted
+      file:
+        /: /ipfs/Qmf8biU2AnC29vvzXeDPruQJS479M2tfWEgHFv8ykwokSF
+      kind: ethereum/events
+      language: wasm/assemblyscript
+    name: GDNDesigners
+    network: lens-testnet
+    source:
+      abi: GDNDesigners
+      address: '0x0bBF593C164942f7D8b8bA07797E50d05C30ef23'
+      startBlock: 4129101
+  - kind: ethereum
+    mapping:
+      abis:
+        - file:
+            /: /ipfs/QmSTFSsDVrty79y5eowtDNAMxdZ1TPeyisMuXw7Gzzuwuv
+          name: GDNMarket
+        - file:
+            /: /ipfs/QmeHBnF1Hk649KdimqCmKRB5pWkaHmuevPJf9PR46n3Es9
+          name: GDNDesigners
+      apiVersion: 0.0.9
+      entities:
+        - Purchase
+        - Buyer
+      eventHandlers:
+        - event: >-
+            CollectionPurchased(indexed uint256,indexed uint256,indexed
+            address,uint256[])
+          handler: handleCollectionPurchased
+      file:
+        /: /ipfs/QmdJqtWC71ZA6SevaF2hAt5P8VzwzKeH6Qs8rF4fNChHJ4
+      kind: ethereum/events
+      language: wasm/assemblyscript
+    name: GDNMarket
+    network: lens-testnet
+    source:
+      abi: GDNMarket
+      address: '0x5908fb43Ca81893FA244Bf7378F854BA69f13B32'
+      startBlock: 4120053
+indexerHints:
+  prune: auto
+schema:
+  file:
+    /: /ipfs/QmTFb9XFUuyuWzwB28DLLsAgXZU2h7F5T5w2ckhnBbnBtw
+specVersion: 1.2.0
+templates:
+  - kind: file/ipfs
+    mapping:
+      abis:
+        - file:
+            /: /ipfs/QmeHBnF1Hk649KdimqCmKRB5pWkaHmuevPJf9PR46n3Es9
+          name: GDNDesigners
+      apiVersion: 0.0.9
+      entities:
+        - DesignerMetadata
+      file:
+        /: /ipfs/QmY3brWLLQfHk8bKs5xdEKhqzjDXtWUig5ZT4GuFBdwDqp
+      handler: handleDesignerMetadata
+      language: wasm/assemblyscript
+    name: DesignerMetadata
+  - kind: file/ipfs
+    mapping:
+      abis:
+        - file:
+            /: /ipfs/QmeHBnF1Hk649KdimqCmKRB5pWkaHmuevPJf9PR46n3Es9
+          name: GDNDesigners
+      apiVersion: 0.0.9
+      entities:
+        - CollectionMetadata
+      file:
+        /: /ipfs/QmY3brWLLQfHk8bKs5xdEKhqzjDXtWUig5ZT4GuFBdwDqp
+      handler: handleCollectionMetadata
+      language: wasm/assemblyscript
+    name: CollectionMetadata
+  - kind: file/ipfs
+    mapping:
+      abis:
+        - file:
+            /: /ipfs/QmeHBnF1Hk649KdimqCmKRB5pWkaHmuevPJf9PR46n3Es9
+          name: GDNDesigners
+      apiVersion: 0.0.9
+      entities:
+        - DropMetadata
+      file:
+        /: /ipfs/QmY3brWLLQfHk8bKs5xdEKhqzjDXtWUig5ZT4GuFBdwDqp
+      handler: handleDropMetadata
+      language: wasm/assemblyscript
+    name: DropMetadata
+¸

@@ -64,4 +64,12 @@ contract GDNNFT is ERC721 {
     function setAccessControl(address _accessControl) external onlyAdmin {
         accessControl = GDNAccessControl(_accessControl);
     }
+
+    function setMarket(address _market) external onlyAdmin {
+        market = _market;
+    }
+
+    function setDesigners(address _designers) external onlyAdmin {
+        designers = GDNDesigners(_designers);
+    }
 }

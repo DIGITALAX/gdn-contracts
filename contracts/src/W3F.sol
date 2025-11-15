@@ -37,7 +37,6 @@ contract W3F is ERC20 {
         emit W3FMinted(to, amount);
     }
 
-
     function approveMinter(address minter) external onlyAdmin {
         if (_isApproved[minter]) {
             revert GDNErrors.AlreadyExists();
@@ -51,10 +50,12 @@ contract W3F is ERC20 {
             revert GDNErrors.Unauthorized();
         }
         _isApproved[minter] = false;
-        
+
         for (uint256 i = 0; i < _approvedMinters.length; i++) {
             if (_approvedMinters[i] == minter) {
-                _approvedMinters[i] = _approvedMinters[_approvedMinters.length - 1];
+                _approvedMinters[i] = _approvedMinters[
+                    _approvedMinters.length - 1
+                ];
                 _approvedMinters.pop();
                 break;
             }
@@ -63,5 +64,9 @@ contract W3F is ERC20 {
 
     function setAccessControl(address _accessControl) external onlyAdmin {
         accessControl = GDNAccessControl(_accessControl);
+    }
+
+    function getApprovedMinters() public view returns (address[] memory) {
+        return _approvedMinters;
     }
 }
