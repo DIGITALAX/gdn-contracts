@@ -10,6 +10,7 @@ import {
   DesignerMetadata,
   CollectionMetadata,
   DropMetadata,
+  ModelMetadata,
 } from "../generated/schema";
 
 function extractString(
@@ -94,6 +95,30 @@ export function handleDropMetadata(content: Bytes): void {
   if (description) metadata.description = description;
   let image = extractString(obj.get("image"), "image");
   if (image) metadata.image = image;
+
+  metadata.save();
+}
+
+export function handleModelMetadata(content: Bytes): void {
+  let entityId = dataSource.stringParam();
+  const obj = json.fromString(content.toString()).toObject();
+  if (!obj) {
+    log.error("Failed to parse JSON for ModelMetadata: {}", [entityId]);
+    return;
+  }
+
+  let metadata = new ModelMetadata(entityId);
+
+  let title = extractString(obj.get("title"), "title");
+  if (title) metadata.title = title;
+  let description = extractString(obj.get("description"), "description");
+  if (description) metadata.description = description;
+  let link = extractString(obj.get("link"), "link");
+  if (link) metadata.link = link;
+  let image = extractString(obj.get("image"), "image");
+  if (image) metadata.image = image;
+  let cover = extractString(obj.get("cover"), "cover");
+  if (cover) metadata.cover = cover;
 
   metadata.save();
 }

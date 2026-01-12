@@ -67,6 +67,64 @@ dataSources:
         - event: CollectionPurchased(indexed uint256,indexed uint256,indexed address,uint256[])
           handler: handleCollectionPurchased
       file: ./src/gdn-market.ts
+  - kind: ethereum
+    name: GMSModels
+    network: lens
+    source:
+      address: "0x0000000000000000000000000000000000000000"
+      abi: GMSModels
+      startBlock: 5039302
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - Model
+        - GMSCollection
+      abis:
+        - name: GMSModels
+          file: ./abis/GMSModels.json
+        - name: GDNDesigners
+          file: ./abis/GDNDesigners.json
+      eventHandlers:
+        - event: ModelRegistered(indexed address,indexed uint256)
+          handler: handleModelRegistered
+        - event: ModelTransfered(indexed uint256,indexed address)
+          handler: handleModelTransfered
+        - event: ModelUpdated(indexed uint256,string)
+          handler: handleModelUpdated
+        - event: ModelDeleted(indexed uint256)
+          handler: handleModelDeleted
+        - event: CollectionCreated(indexed uint256,uint256)
+          handler: handleGMSCollectionCreated
+        - event: CollectionDeleted(indexed uint256)
+          handler: handleGMSCollectionDeleted
+      file: ./src/gms-models.ts
+  - kind: ethereum
+    name: GMSMarket
+    network: lens
+    source:
+      address: "0x0000000000000000000000000000000000000000"
+      abi: GMSMarket
+      startBlock: 5039302
+    mapping:
+      kind: ethereum/events
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      entities:
+        - GMSPurchase
+        - Buyer
+      abis:
+        - name: GMSMarket
+          file: ./abis/GMSMarket.json
+        - name: GMSModels
+          file: ./abis/GMSModels.json
+        - name: GDNDesigners
+          file: ./abis/GDNDesigners.json
+      eventHandlers:
+        - event: CollectionPurchased(indexed uint256,indexed uint256,indexed address,uint256)
+          handler: handleGMSCollectionPurchased
+      file: ./src/gms-market.ts
 templates:
   - name: DesignerMetadata
     kind: file/ipfs
@@ -104,3 +162,15 @@ templates:
       abis:
         - name: GDNDesigners
           file: ./abis/GDNDesigners.json
+  - name: ModelMetadata
+    kind: file/ipfs
+    mapping:
+      apiVersion: 0.0.9
+      language: wasm/assemblyscript
+      file: ./src/ds-handlers.ts
+      handler: handleModelMetadata
+      entities:
+        - ModelMetadata
+      abis:
+        - name: GMSModels
+          file: ./abis/GMSModels.json

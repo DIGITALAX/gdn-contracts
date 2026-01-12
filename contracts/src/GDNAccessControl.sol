@@ -122,8 +122,8 @@ contract GDNAccessControl {
         emit MonaTokenUpdated(_monaToken);
     }
 
-        function setDesigners(address _designers) external onlyAdmin {
-        designers = _designers;
+    function setDesigners(address newdesigners) external onlyAdmin {
+        designers = newdesigners;
     }
 
     function setW3FToken(address _w3fToken) external onlyAdmin {

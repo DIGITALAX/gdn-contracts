@@ -91,3 +91,61 @@ type DropMetadata @entity {
   description: String
   image: String
 }
+
+type Model @entity {
+  id: Bytes!
+  wallet: Bytes!
+  modelId: BigInt!
+  w3fClaimed: BigInt!
+  collectionsMinted: BigInt!
+  totalSales: BigInt!
+  active: Boolean!
+  uri: String!
+  metadata: ModelMetadata
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+  collections: [GMSCollection!]
+}
+
+type GMSCollection @entity {
+  id: Bytes!
+  collectionId: BigInt!
+  collectionContract: Bytes!
+  modelId: BigInt!
+  modelWallet: Bytes!
+  amount: BigInt!
+  price: BigInt!
+  soldTokens: BigInt!
+  uri: String!
+  designerIds: [BigInt!]!
+  designers: [Designer!]!
+  modelProfile: Model
+  metadata: CollectionMetadata
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type GMSPurchase @entity {
+  id: Bytes!
+  buyer: Bytes!
+  purchaseId: BigInt!
+  collectionId: BigInt!
+  tokenId: BigInt!
+  price: BigInt!
+  timestamp: BigInt!
+  collection: GMSCollection
+  blockNumber: BigInt!
+  blockTimestamp: BigInt!
+  transactionHash: Bytes!
+}
+
+type ModelMetadata @entity {
+  id: String!
+  title: String
+  description: String
+  link: String
+  image: String
+  cover: String
+}
